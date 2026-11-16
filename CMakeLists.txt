@@ -11,6 +11,7 @@ find_package(controller_manager_msgs REQUIRED)
 find_package(diagnostic_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(lifecycle_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
 find_package(rcl_interfaces REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
@@ -26,6 +27,7 @@ set(COMMON_DEPENDENCIES
   diagnostic_msgs
   geometry_msgs
   lifecycle_msgs
+  nav_msgs
   rcl_interfaces
   rclcpp
   sensor_msgs
@@ -41,6 +43,7 @@ set(DIAGNOSTIC_EXECUTABLES
   controller_debug_diagnostics
   dvl_altitude_diagnostics
   dvl_diagnostics
+  effective_points_diagnostics
   front_obstacle_diagnostics
   gps_diagnostics
   global_diagnostics_aggregator
@@ -48,6 +51,7 @@ set(DIAGNOSTIC_EXECUTABLES
   imu_diagnostics
   leak_sensors_diagnostics
   navigation_limits_diagnostics
+  odometry_diagnostics
   pressure_diagnostics
   robot_watchdog
 )

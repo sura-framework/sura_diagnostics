@@ -60,8 +60,7 @@ diagnostics:
         max: 5.0
         warning_margin: 0.5
       altitude:
-        min: 0.1
-        warning_margin: 0.5
+        enabled: false
       area:
         shape: rectangle
         center:
@@ -71,6 +70,30 @@ diagnostics:
         rectangle:
           width: 12.0 # 12.0
           height: 8.0 # 8.0
+
+  fastlio_odometry_diagnostics:
+    enabled: true
+    executable: odometry_diagnostics
+    parameters:
+      sensor_topic: fastlio/odometry
+      frequency_topic: fastlio/odometry
+      hardware_id: "{namespace}_fastlio"
+      publish_period: 1.0
+      stale_timeout: 3.0
+      frequency_window: 5.0
+      warn_min_frequency_hz: 5.0
+      error_min_frequency_hz: 1.0
+
+  fastlio_effective_points_diagnostics:
+    enabled: true
+    executable: effective_points_diagnostics
+    parameters:
+      points_topic: fastlio/effective_points
+      hardware_id: "{namespace}_fastlio"
+      publish_period: 1.0
+      stale_timeout: 3.0
+      window_seconds: 5.0
+      warn_min_effective_points: 20
 
   battery_status_diagnostics:
     enabled: true
