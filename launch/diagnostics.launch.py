@@ -151,6 +151,17 @@ def launch_setup(context, *args, **kwargs):
     for name, config in (profile.get("diagnostics", {}) or {}).items():
         add_simple_diagnostic(actions, name, config or {}, robot_namespace)
 
+    arms = LaunchConfiguration("arms").perform(context).strip()
+    if arms in ("single", "dual"):
+        for name, config in (profile.get("alpha_diagnostics", {}) or {}).items():
+            config = dict(config or {})
+            parameters = dict(config.get("parameters", {}))
+            if arms == "single" and "component_names" in parameters:
+                parameters["component_names"] = parameters["component_names"][:1]
+                parameters["diagnostic_names"] = parameters["diagnostic_names"][:1]
+            config["parameters"] = parameters
+            add_simple_diagnostic(actions, name, config, robot_namespace)
+
     for name, config in (profile.get("sensors", {}) or {}).items():
         add_sensor_diagnostic(actions, name, config or {}, robot_namespace)
 
@@ -164,6 +175,7 @@ def generate_launch_description():
     return LaunchDescription(
         [
             DeclareLaunchArgument("robot_namespace", default_value="sura"),
+            DeclareLaunchArgument("arms", default_value="none"),
             DeclareLaunchArgument("diagnostics_params_package", default_value="sura_diagnostics"),
             DeclareLaunchArgument("diagnostics_params_file", default_value="config/diagnostics.yaml"),
             OpaqueFunction(function=launch_setup),

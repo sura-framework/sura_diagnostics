@@ -187,3 +187,19 @@ sensors:
       surface_pressure: 101325.0
       fluid_density: 1000.0
       gravity: 9.80665
+
+# Enabled only when bringup declares Alpha hardware.
+alpha_diagnostics:
+  alpha_hardware_components_diagnostics:
+    executable: hardware_components_diagnostics
+    node_name: alpha_hardware_components_diagnostics
+    parameters:
+      list_hardware_components_service: alpha/controller/controller_manager/list_hardware_components
+      publish_period: 2.0
+      service_timeout: 2.0
+      component_names:
+        - "{namespace}/alpha_left"
+        - "{namespace}/alpha_right"
+      diagnostic_names:
+        - /Hardware/Left Arm
+        - /Hardware/Right Arm
