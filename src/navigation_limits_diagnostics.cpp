@@ -67,6 +67,7 @@ public:
     declare_parameter<double>("depth.warning_margin", legacy_depth_warning_margin);
     declare_parameter<double>("altitude.min", legacy_min_altitude);
     declare_parameter<double>("altitude.warning_margin", legacy_altitude_warning_margin);
+    declare_parameter<bool>("altitude.enabled", true);
     declare_parameter<std::string>("area.shape", "circle");
     declare_parameter<double>("area.center.x", legacy_center_x);
     declare_parameter<double>("area.center.y", legacy_center_y);
@@ -92,6 +93,7 @@ public:
     depth_warning_margin_ = get_parameter("depth.warning_margin").as_double();
     min_altitude_ = get_parameter("altitude.min").as_double();
     altitude_warning_margin_ = get_parameter("altitude.warning_margin").as_double();
+    altitude_enabled_ = get_parameter("altitude.enabled").as_bool();
     area_shape_ = get_parameter("area.shape").as_string();
     center_x_ = get_parameter("area.center.x").as_double();
     center_y_ = get_parameter("area.center.y").as_double();
@@ -150,11 +152,15 @@ private:
     DiagnosticStatus area_status;
     if (!last_navigation_msg_ || !has_age || age_seconds > stale_timeout_) {
       depth_status = build_stale_status("/Navigation/DepthLimit", has_age, age_seconds);
-      altitude_status = build_stale_status("/Navigation/AltitudeLimit", has_age, age_seconds);
+      if (altitude_enabled_) {
+        altitude_status = build_stale_status("/Navigation/AltitudeLimit", has_age, age_seconds);
+      }
       area_status = build_stale_status("/Navigation/AreaLimit", has_age, age_seconds);
     } else {
       depth_status = build_depth_status(*last_navigation_msg_, age_seconds);
-      altitude_status = build_altitude_status(*last_navigation_msg_, age_seconds);
+      if (altitude_enabled_) {
+        altitude_status = build_altitude_status(*last_navigation_msg_, age_seconds);
+      }
       area_status = build_area_status(*last_navigation_msg_, age_seconds);
     }
 
@@ -163,7 +169,10 @@ private:
 
     DiagnosticArray array_msg;
     array_msg.header.stamp = now;
-    array_msg.status = {depth_status, altitude_status, area_status, frequency_status};
+    array_msg.status = {depth_status, area_status, frequency_status};
+    if (altitude_enabled_) {
+      array_msg.status.insert(array_msg.status.begin() + 1, altitude_status);
+    }
     safety_pub_->publish(safety_msg);
     diagnostics_pub_->publish(array_msg);
     markers_pub_->publish(build_marker_array(now));
@@ -789,6 +798,7 @@ private:
   double depth_warning_margin_{0.5};
   double min_altitude_{0.5};
   double altitude_warning_margin_{0.5};
+  bool altitude_enabled_{true};
   std::string area_shape_{"circle"};
   double center_x_{0.0};
   double center_y_{0.0};

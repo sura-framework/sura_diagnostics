@@ -196,6 +196,7 @@ private:
     const auto now = get_clock()->now();
     std::map<std::string, GroupState> robot_states;
     std::map<std::string, GroupState> category_states;
+    std::map<std::string, GroupState> nested_states;
     GroupState root_state;
     std::vector<DiagnosticStatus> leaf_statuses;
 
@@ -221,6 +222,12 @@ private:
 
       robot_states[robot_path].add(status.level);
       category_states[category_path].add(status.level);
+      // Publish every intermediate path so tree viewers keep nested leaves visible.
+      auto nested_path = category_path;
+      for (std::size_t index = 2; index + 1 < parts.size(); ++index) {
+        nested_path += "/" + parts[index];
+        nested_states[nested_path].add(status.level);
+      }
       root_state.add(status.level);
       leaf_statuses.push_back(status);
     }
@@ -233,6 +240,9 @@ private:
       array_msg.status.push_back(group_status(name, state));
     }
     for (const auto & [name, state] : category_states) {
+      array_msg.status.push_back(group_status(name, state));
+    }
+    for (const auto & [name, state] : nested_states) {
       array_msg.status.push_back(group_status(name, state));
     }
 
