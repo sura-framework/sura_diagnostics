@@ -52,6 +52,7 @@ set(DIAGNOSTIC_EXECUTABLES
   leak_sensors_diagnostics
   navigation_limits_diagnostics
   odometry_diagnostics
+  odometry_jump_diagnostics
   pressure_diagnostics
   robot_watchdog
 )

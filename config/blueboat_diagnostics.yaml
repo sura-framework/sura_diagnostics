@@ -54,7 +54,7 @@ diagnostics:
       frequency_window: 5.0
       frequency_stale_timeout: 5.0
       stale_timeout: 3.0
-      warn_min_frequency_hz: 10.0
+      warn_min_frequency_hz: 5.0
       error_min_frequency_hz: 0.5
       depth:
         max: 5.0
@@ -83,6 +83,21 @@ diagnostics:
       frequency_window: 5.0
       warn_min_frequency_hz: 5.0
       error_min_frequency_hz: 1.0
+
+  fastlio_odometry_jump_diagnostics:
+    enabled: true
+    executable: odometry_jump_diagnostics
+    parameters:
+      odometry_topic: fastlio/odometry
+      hardware_id: "{namespace}_fastlio"
+      publish_period: 1.0
+      stale_timeout: 3.0
+      max_gap_seconds: 1.0
+      hold_seconds: 5.0
+      warn_min_jump_m: 0.5
+      error_min_jump_m: 1.0
+      warn_max_speed_mps: 3.0
+      error_max_speed_mps: 6.0
 
   fastlio_effective_points_diagnostics:
     enabled: true
