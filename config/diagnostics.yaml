@@ -54,14 +54,20 @@ diagnostics:
       stale_timeout: 3.0
       warn_min_frequency_hz: 10.0
       error_min_frequency_hz: 0.5
-      max_depth: 4.0
-      depth_warning_margin: 0.5
-      min_altitude: 0.3
-      altitude_warning_margin: 0.5
-      center_x: 0.0
-      center_y: 0.0
-      max_radius: 4.0
-      radius_warning_margin: 0.5
+      depth:
+        max: 4.0
+        warning_margin: 0.5
+      altitude:
+        min: 0.3
+        warning_margin: 0.5
+      area:
+        shape: circle
+        center:
+          x: 0.0
+          y: 0.0
+        warning_margin: 0.5
+        circle:
+          radius: 4.0
 
   battery_status_diagnostics:
     enabled: true
