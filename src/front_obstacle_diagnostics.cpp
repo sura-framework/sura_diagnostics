@@ -10,6 +10,7 @@
 #include "diagnostic_msgs/msg/diagnostic_array.hpp"
 #include "diagnostic_msgs/msg/diagnostic_status.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp_components/register_node_macro.hpp"
 #include "sensor_msgs/image_encodings.hpp"
 #include "sensor_msgs/msg/image.hpp"
 #include "sura_diagnostics/diagnostics_utils.hpp"
@@ -24,11 +25,14 @@ using sura_diagnostics::key_value;
 using sura_diagnostics::optional_fixed_string;
 using sura_diagnostics::prefixed_diagnostic_name;
 
+namespace sura_diagnostics
+{
+
 class FrontObstacleDiagnostics : public rclcpp::Node
 {
 public:
-  FrontObstacleDiagnostics()
-  : Node("front_obstacle_diagnostics")
+  explicit FrontObstacleDiagnostics(const rclcpp::NodeOptions & options)
+  : Node("front_obstacle_diagnostics", options)
   {
     declare_parameter<std::string>("depth_image_topic", "");
     declare_parameter<std::string>("sensor_hardware_id", "front_depth_camera");
@@ -443,10 +447,6 @@ private:
   rclcpp::TimerBase::SharedPtr timer_;
 };
 
-int main(int argc, char ** argv)
-{
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<FrontObstacleDiagnostics>());
-  rclcpp::shutdown();
-  return 0;
-}
+}  // namespace sura_diagnostics
+
+RCLCPP_COMPONENTS_REGISTER_NODE(sura_diagnostics::FrontObstacleDiagnostics)

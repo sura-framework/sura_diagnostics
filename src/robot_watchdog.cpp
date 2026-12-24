@@ -5,6 +5,7 @@
 #include "diagnostic_msgs/msg/diagnostic_array.hpp"
 #include "diagnostic_msgs/msg/diagnostic_status.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp_components/register_node_macro.hpp"
 #include "std_srvs/srv/trigger.hpp"
 #include "sura_diagnostics/diagnostics_utils.hpp"
 #include "sura_msgs/msg/navigator.hpp"
@@ -19,11 +20,14 @@ using sura_diagnostics::fixed_string;
 using sura_diagnostics::key_value;
 using sura_diagnostics::prefixed_diagnostic_name;
 
+namespace sura_diagnostics
+{
+
 class RobotWatchdogNode : public rclcpp::Node
 {
 public:
-  RobotWatchdogNode()
-  : Node("robot_watchdog")
+  explicit RobotWatchdogNode(const rclcpp::NodeOptions & options)
+  : Node("robot_watchdog", options)
   {
     declare_parameter<std::string>("navigator_topic", "");
     declare_parameter<std::string>("hardware_id", "robot_watchdog");
@@ -223,10 +227,6 @@ private:
   rclcpp::TimerBase::SharedPtr timer_;
 };
 
-int main(int argc, char ** argv)
-{
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<RobotWatchdogNode>());
-  rclcpp::shutdown();
-  return 0;
-}
+}  // namespace sura_diagnostics
+
+RCLCPP_COMPONENTS_REGISTER_NODE(sura_diagnostics::RobotWatchdogNode)

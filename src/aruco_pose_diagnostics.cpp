@@ -6,6 +6,7 @@
 #include "diagnostic_msgs/msg/diagnostic_status.hpp"
 #include "geometry_msgs/msg/pose_with_covariance_stamped.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp_components/register_node_macro.hpp"
 #include "sura_diagnostics/sensor_diagnostics_base.hpp"
 
 using diagnostic_msgs::msg::DiagnosticStatus;
@@ -18,12 +19,15 @@ using sura_diagnostics::finite_values;
 using sura_diagnostics::fixed_string;
 using sura_diagnostics::key_value;
 
+namespace sura_diagnostics
+{
+
 class ArucoPoseDiagnostics : public SensorDiagnosticsBase<PoseWithCovarianceStamped>
 {
 public:
-  ArucoPoseDiagnostics()
+  explicit ArucoPoseDiagnostics(const rclcpp::NodeOptions & options)
   : SensorDiagnosticsBase(
-      "aruco_pose_diagnostics", "", "", "/Sensors/ArucoPose", "aruco_pose", 5.0, 1.0)
+      "aruco_pose_diagnostics", "", "", "/Sensors/ArucoPose", "aruco_pose", 5.0, 1.0, options)
   {
     declare_parameter<double>("warn_min_quaternion_norm", 0.9);
     declare_parameter<double>("warn_max_quaternion_norm", 1.1);
@@ -99,10 +103,6 @@ private:
   }
 };
 
-int main(int argc, char ** argv)
-{
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<ArucoPoseDiagnostics>());
-  rclcpp::shutdown();
-  return 0;
-}
+}  // namespace sura_diagnostics
+
+RCLCPP_COMPONENTS_REGISTER_NODE(sura_diagnostics::ArucoPoseDiagnostics)

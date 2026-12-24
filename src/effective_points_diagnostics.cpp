@@ -8,14 +8,18 @@
 #include "diagnostic_msgs/msg/diagnostic_array.hpp"
 #include "diagnostic_msgs/msg/diagnostic_status.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp_components/register_node_macro.hpp"
 #include "std_msgs/msg/int32.hpp"
 #include "sura_diagnostics/diagnostics_utils.hpp"
+
+namespace sura_diagnostics
+{
 
 class EffectivePointsDiagnostics : public rclcpp::Node
 {
 public:
-  EffectivePointsDiagnostics()
-  : Node("effective_points_diagnostics")
+  explicit EffectivePointsDiagnostics(const rclcpp::NodeOptions & options)
+  : Node("effective_points_diagnostics", options)
   {
     declare_parameter<std::string>("robot_namespace", "");
     declare_parameter<std::string>("points_topic", "");
@@ -128,10 +132,6 @@ private:
   rclcpp::TimerBase::SharedPtr timer_;
 };
 
-int main(int argc, char ** argv)
-{
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<EffectivePointsDiagnostics>());
-  rclcpp::shutdown();
-  return 0;
-}
+}  // namespace sura_diagnostics
+
+RCLCPP_COMPONENTS_REGISTER_NODE(sura_diagnostics::EffectivePointsDiagnostics)

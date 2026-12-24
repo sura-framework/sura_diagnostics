@@ -9,6 +9,7 @@
 #include "rcl_interfaces/msg/parameter_type.hpp"
 #include "rcl_interfaces/srv/get_parameters.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp_components/register_node_macro.hpp"
 #include "sura_diagnostics/diagnostics_utils.hpp"
 #include "sura_msgs/msg/controller_debug.hpp"
 
@@ -23,6 +24,9 @@ using sura_diagnostics::fixed_string;
 using sura_diagnostics::key_value;
 using sura_diagnostics::prefixed_diagnostic_name;
 
+namespace sura_diagnostics
+{
+
 struct ControllerState
 {
   ControllerDebug msg;
@@ -32,8 +36,8 @@ struct ControllerState
 class ControllerDebugDiagnostics : public rclcpp::Node
 {
 public:
-  ControllerDebugDiagnostics()
-  : Node("controller_debug_diagnostics")
+  explicit ControllerDebugDiagnostics(const rclcpp::NodeOptions & options)
+  : Node("controller_debug_diagnostics", options)
   {
     declare_parameter<std::string>("debug_topic", "");
     declare_parameter<double>("publish_period", 1.0);
@@ -333,10 +337,6 @@ private:
   rclcpp::TimerBase::SharedPtr update_rate_timer_;
 };
 
-int main(int argc, char ** argv)
-{
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<ControllerDebugDiagnostics>());
-  rclcpp::shutdown();
-  return 0;
-}
+}  // namespace sura_diagnostics
+
+RCLCPP_COMPONENTS_REGISTER_NODE(sura_diagnostics::ControllerDebugDiagnostics)

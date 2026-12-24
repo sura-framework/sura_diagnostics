@@ -18,6 +18,7 @@ find_package(lifecycle_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(rcl_interfaces REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rclcpp_components REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
@@ -34,6 +35,7 @@ set(COMMON_DEPENDENCIES
   nav_msgs
   rcl_interfaces
   rclcpp
+  rclcpp_components
   sensor_msgs
   std_msgs
   std_srvs
@@ -41,37 +43,72 @@ set(COMMON_DEPENDENCIES
   visualization_msgs
 )
 
-set(DIAGNOSTIC_EXECUTABLES
-  aruco_pose_diagnostics
-  battery_status_diagnostics
-  controller_debug_diagnostics
-  dvl_altitude_diagnostics
-  dvl_diagnostics
-  effective_points_diagnostics
-  front_obstacle_diagnostics
-  gps_diagnostics
-  global_diagnostics_aggregator
-  hardware_components_diagnostics
-  imu_diagnostics
-  leak_sensors_diagnostics
-  navigation_limits_diagnostics
-  odometry_diagnostics
-  odometry_jump_diagnostics
-  pressure_diagnostics
-  robot_watchdog
+# All the nodes are in one library, so that they can share one process. Each one also has its own
+# executable, with the name of its file.
+add_library(${PROJECT_NAME} SHARED
+  src/aruco_pose_diagnostics.cpp
+  src/battery_status_diagnostics.cpp
+  src/controller_debug_diagnostics.cpp
+  src/dvl_altitude_diagnostics.cpp
+  src/dvl_diagnostics.cpp
+  src/effective_points_diagnostics.cpp
+  src/front_obstacle_diagnostics.cpp
+  src/global_diagnostics_aggregator.cpp
+  src/gps_diagnostics.cpp
+  src/hardware_components_diagnostics.cpp
+  src/imu_diagnostics.cpp
+  src/leak_sensors_diagnostics.cpp
+  src/navigation_limits_diagnostics.cpp
+  src/odometry_diagnostics.cpp
+  src/odometry_jump_diagnostics.cpp
+  src/pressure_diagnostics.cpp
+  src/robot_watchdog.cpp
 )
+target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
+target_include_directories(${PROJECT_NAME} PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>)
+ament_target_dependencies(${PROJECT_NAME} ${COMMON_DEPENDENCIES})
 
-foreach(target ${DIAGNOSTIC_EXECUTABLES})
-  add_executable(${target} src/${target}.cpp)
-  target_compile_features(${target} PUBLIC cxx_std_17)
-  target_include_directories(${target} PUBLIC
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-    $<INSTALL_INTERFACE:include>)
-  ament_target_dependencies(${target} ${COMMON_DEPENDENCIES})
-endforeach()
+rclcpp_components_register_node(${PROJECT_NAME}
+  PLUGIN "sura_diagnostics::ArucoPoseDiagnostics" EXECUTABLE aruco_pose_diagnostics)
+rclcpp_components_register_node(${PROJECT_NAME}
+  PLUGIN "sura_diagnostics::BatteryStatusDiagnostics" EXECUTABLE battery_status_diagnostics)
+rclcpp_components_register_node(${PROJECT_NAME}
+  PLUGIN "sura_diagnostics::ControllerDebugDiagnostics" EXECUTABLE controller_debug_diagnostics)
+rclcpp_components_register_node(${PROJECT_NAME}
+  PLUGIN "sura_diagnostics::DvlAltitudeDiagnostics" EXECUTABLE dvl_altitude_diagnostics)
+rclcpp_components_register_node(${PROJECT_NAME}
+  PLUGIN "sura_diagnostics::DvlDiagnostics" EXECUTABLE dvl_diagnostics)
+rclcpp_components_register_node(${PROJECT_NAME}
+  PLUGIN "sura_diagnostics::EffectivePointsDiagnostics" EXECUTABLE effective_points_diagnostics)
+rclcpp_components_register_node(${PROJECT_NAME}
+  PLUGIN "sura_diagnostics::FrontObstacleDiagnostics" EXECUTABLE front_obstacle_diagnostics)
+rclcpp_components_register_node(${PROJECT_NAME}
+  PLUGIN "sura_diagnostics::GlobalDiagnosticsAggregator" EXECUTABLE global_diagnostics_aggregator)
+rclcpp_components_register_node(${PROJECT_NAME}
+  PLUGIN "sura_diagnostics::GpsDiagnostics" EXECUTABLE gps_diagnostics)
+rclcpp_components_register_node(${PROJECT_NAME}
+  PLUGIN "sura_diagnostics::HardwareComponentsDiagnostics" EXECUTABLE hardware_components_diagnostics)
+rclcpp_components_register_node(${PROJECT_NAME}
+  PLUGIN "sura_diagnostics::ImuDiagnostics" EXECUTABLE imu_diagnostics)
+rclcpp_components_register_node(${PROJECT_NAME}
+  PLUGIN "sura_diagnostics::LeakSensorsDiagnostics" EXECUTABLE leak_sensors_diagnostics)
+rclcpp_components_register_node(${PROJECT_NAME}
+  PLUGIN "sura_diagnostics::NavigationLimitsDiagnostics" EXECUTABLE navigation_limits_diagnostics)
+rclcpp_components_register_node(${PROJECT_NAME}
+  PLUGIN "sura_diagnostics::OdometryDiagnostics" EXECUTABLE odometry_diagnostics)
+rclcpp_components_register_node(${PROJECT_NAME}
+  PLUGIN "sura_diagnostics::OdometryJumpDiagnostics" EXECUTABLE odometry_jump_diagnostics)
+rclcpp_components_register_node(${PROJECT_NAME}
+  PLUGIN "sura_diagnostics::PressureDiagnostics" EXECUTABLE pressure_diagnostics)
+rclcpp_components_register_node(${PROJECT_NAME}
+  PLUGIN "sura_diagnostics::RobotWatchdogNode" EXECUTABLE robot_watchdog)
 
-install(TARGETS ${DIAGNOSTIC_EXECUTABLES}
-  DESTINATION lib/${PROJECT_NAME}
+install(TARGETS ${PROJECT_NAME}
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION bin
 )
 
 install(DIRECTORY include/

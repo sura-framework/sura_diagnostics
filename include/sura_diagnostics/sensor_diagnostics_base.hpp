@@ -28,8 +28,9 @@ public:
     const std::string & diagnostic_name,
     const std::string & hardware_id,
     double default_warn_min_frequency_hz,
-    double default_error_min_frequency_hz)
-  : rclcpp::Node(node_name),
+    double default_error_min_frequency_hz,
+    const rclcpp::NodeOptions & options)
+  : rclcpp::Node(node_name, options),
     diagnostic_name_(diagnostic_name),
     hardware_id_(hardware_id)
   {

@@ -6,6 +6,7 @@
 #include "diagnostic_msgs/msg/diagnostic_array.hpp"
 #include "diagnostic_msgs/msg/diagnostic_status.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp_components/register_node_macro.hpp"
 #include "sensor_msgs/msg/battery_state.hpp"
 #include "sura_diagnostics/diagnostics_utils.hpp"
 
@@ -19,11 +20,14 @@ using sura_diagnostics::key_value;
 using sura_diagnostics::optional_fixed_string;
 using sura_diagnostics::prefixed_diagnostic_name;
 
+namespace sura_diagnostics
+{
+
 class BatteryStatusDiagnostics : public rclcpp::Node
 {
 public:
-  BatteryStatusDiagnostics()
-  : Node("battery_status_diagnostics")
+  explicit BatteryStatusDiagnostics(const rclcpp::NodeOptions & options)
+  : Node("battery_status_diagnostics", options)
   {
     declare_parameter<std::string>("battery_topic", "");
     declare_parameter<std::string>("hardware_id", "battery");
@@ -156,10 +160,6 @@ private:
   rclcpp::TimerBase::SharedPtr timer_;
 };
 
-int main(int argc, char ** argv)
-{
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<BatteryStatusDiagnostics>());
-  rclcpp::shutdown();
-  return 0;
-}
+}  // namespace sura_diagnostics
+
+RCLCPP_COMPONENTS_REGISTER_NODE(sura_diagnostics::BatteryStatusDiagnostics)

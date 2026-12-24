@@ -9,6 +9,7 @@
 #include "diagnostic_msgs/msg/diagnostic_array.hpp"
 #include "diagnostic_msgs/msg/diagnostic_status.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp_components/register_node_macro.hpp"
 #include "sura_diagnostics/diagnostics_utils.hpp"
 #include "sura_msgs/msg/navigation_safety.hpp"
 #include "sura_msgs/msg/navigator.hpp"
@@ -27,11 +28,14 @@ using sura_diagnostics::prefixed_diagnostic_name;
 using visualization_msgs::msg::Marker;
 using visualization_msgs::msg::MarkerArray;
 
+namespace sura_diagnostics
+{
+
 class NavigationLimitsDiagnostics : public rclcpp::Node
 {
 public:
-  NavigationLimitsDiagnostics()
-  : Node("navigation_limits_diagnostics")
+  explicit NavigationLimitsDiagnostics(const rclcpp::NodeOptions & options)
+  : Node("navigation_limits_diagnostics", options)
   {
     declare_parameter<std::string>("navigator_topic", "");
     declare_parameter<std::string>("frequency_topic", "");
@@ -805,10 +809,6 @@ private:
   rclcpp::TimerBase::SharedPtr timer_;
 };
 
-int main(int argc, char ** argv)
-{
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<NavigationLimitsDiagnostics>());
-  rclcpp::shutdown();
-  return 0;
-}
+}  // namespace sura_diagnostics
+
+RCLCPP_COMPONENTS_REGISTER_NODE(sura_diagnostics::NavigationLimitsDiagnostics)

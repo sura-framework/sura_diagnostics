@@ -6,6 +6,7 @@
 #include "diagnostic_msgs/msg/diagnostic_status.hpp"
 #include "nav_msgs/msg/odometry.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp_components/register_node_macro.hpp"
 #include "sura_diagnostics/sensor_diagnostics_base.hpp"
 
 using diagnostic_msgs::msg::DiagnosticStatus;
@@ -16,12 +17,15 @@ using sura_diagnostics::finite_values;
 using sura_diagnostics::fixed_string;
 using sura_diagnostics::key_value;
 
+namespace sura_diagnostics
+{
+
 class OdometryDiagnostics : public SensorDiagnosticsBase<Odometry>
 {
 public:
-  OdometryDiagnostics()
+  explicit OdometryDiagnostics(const rclcpp::NodeOptions & options)
   : SensorDiagnosticsBase(
-      "odometry_diagnostics", "", "", "/Navigation/FastLIO/Odometry", "fastlio", 5.0, 1.0)
+      "odometry_diagnostics", "", "", "/Navigation/FastLIO/Odometry", "fastlio", 5.0, 1.0, options)
   {
   }
 
@@ -60,10 +64,6 @@ private:
   }
 };
 
-int main(int argc, char ** argv)
-{
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<OdometryDiagnostics>());
-  rclcpp::shutdown();
-  return 0;
-}
+}  // namespace sura_diagnostics
+
+RCLCPP_COMPONENTS_REGISTER_NODE(sura_diagnostics::OdometryDiagnostics)

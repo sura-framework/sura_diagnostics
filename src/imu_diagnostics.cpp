@@ -5,6 +5,7 @@
 
 #include "diagnostic_msgs/msg/diagnostic_status.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp_components/register_node_macro.hpp"
 #include "sensor_msgs/msg/imu.hpp"
 #include "sura_diagnostics/sensor_diagnostics_base.hpp"
 
@@ -18,12 +19,15 @@ using sura_diagnostics::finite_values;
 using sura_diagnostics::fixed_string;
 using sura_diagnostics::key_value;
 
+namespace sura_diagnostics
+{
+
 class ImuDiagnostics : public SensorDiagnosticsBase<Imu>
 {
 public:
-  ImuDiagnostics()
+  explicit ImuDiagnostics(const rclcpp::NodeOptions & options)
   : SensorDiagnosticsBase(
-      "imu_diagnostics", "", "", "/Sensors/IMU", "imu", 40.0, 10.0)
+      "imu_diagnostics", "", "", "/Sensors/IMU", "imu", 40.0, 10.0, options)
   {
     declare_parameter<double>("warn_min_quaternion_norm", 0.9);
     declare_parameter<double>("warn_max_quaternion_norm", 1.1);
@@ -112,10 +116,6 @@ private:
   }
 };
 
-int main(int argc, char ** argv)
-{
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<ImuDiagnostics>());
-  rclcpp::shutdown();
-  return 0;
-}
+}  // namespace sura_diagnostics
+
+RCLCPP_COMPONENTS_REGISTER_NODE(sura_diagnostics::ImuDiagnostics)

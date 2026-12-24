@@ -4,6 +4,7 @@
 
 #include "diagnostic_msgs/msg/diagnostic_status.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp_components/register_node_macro.hpp"
 #include "sensor_msgs/msg/range.hpp"
 #include "sura_diagnostics/sensor_diagnostics_base.hpp"
 
@@ -16,12 +17,15 @@ using sura_diagnostics::finite_value;
 using sura_diagnostics::fixed_string;
 using sura_diagnostics::key_value;
 
+namespace sura_diagnostics
+{
+
 class DvlAltitudeDiagnostics : public SensorDiagnosticsBase<Range>
 {
 public:
-  DvlAltitudeDiagnostics()
+  explicit DvlAltitudeDiagnostics(const rclcpp::NodeOptions & options)
   : SensorDiagnosticsBase(
-      "dvl_altitude_diagnostics", "", "", "/Sensors/DVLAltitude", "dvl_altitude", 8.0, 2.0)
+      "dvl_altitude_diagnostics", "", "", "/Sensors/DVLAltitude", "dvl_altitude", 8.0, 2.0, options)
   {
   }
 
@@ -62,10 +66,6 @@ private:
   }
 };
 
-int main(int argc, char ** argv)
-{
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<DvlAltitudeDiagnostics>());
-  rclcpp::shutdown();
-  return 0;
-}
+}  // namespace sura_diagnostics
+
+RCLCPP_COMPONENTS_REGISTER_NODE(sura_diagnostics::DvlAltitudeDiagnostics)

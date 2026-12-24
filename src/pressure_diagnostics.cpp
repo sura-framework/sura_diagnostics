@@ -5,6 +5,7 @@
 
 #include "diagnostic_msgs/msg/diagnostic_status.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp_components/register_node_macro.hpp"
 #include "sensor_msgs/msg/fluid_pressure.hpp"
 #include "sura_diagnostics/sensor_diagnostics_base.hpp"
 
@@ -17,12 +18,15 @@ using sura_diagnostics::finite_value;
 using sura_diagnostics::fixed_string;
 using sura_diagnostics::key_value;
 
+namespace sura_diagnostics
+{
+
 class PressureDiagnostics : public SensorDiagnosticsBase<FluidPressure>
 {
 public:
-  PressureDiagnostics()
+  explicit PressureDiagnostics(const rclcpp::NodeOptions & options)
   : SensorDiagnosticsBase(
-      "pressure_diagnostics", "", "", "/Sensors/Pressure", "pressure", 0.8, 0.2)
+      "pressure_diagnostics", "", "", "/Sensors/Pressure", "pressure", 0.8, 0.2, options)
   {
     declare_parameter<double>("surface_pressure", 101325.0);
     declare_parameter<double>("fluid_density", 1000.0);
@@ -71,10 +75,6 @@ private:
   }
 };
 
-int main(int argc, char ** argv)
-{
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<PressureDiagnostics>());
-  rclcpp::shutdown();
-  return 0;
-}
+}  // namespace sura_diagnostics
+
+RCLCPP_COMPONENTS_REGISTER_NODE(sura_diagnostics::PressureDiagnostics)

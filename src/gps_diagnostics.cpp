@@ -3,6 +3,7 @@
 
 #include "diagnostic_msgs/msg/diagnostic_status.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp_components/register_node_macro.hpp"
 #include "sensor_msgs/msg/nav_sat_fix.hpp"
 #include "sensor_msgs/msg/nav_sat_status.hpp"
 #include "sura_diagnostics/sensor_diagnostics_base.hpp"
@@ -17,12 +18,15 @@ using sura_diagnostics::finite_values;
 using sura_diagnostics::fixed_string;
 using sura_diagnostics::key_value;
 
+namespace sura_diagnostics
+{
+
 class GpsDiagnostics : public SensorDiagnosticsBase<NavSatFix>
 {
 public:
-  GpsDiagnostics()
+  explicit GpsDiagnostics(const rclcpp::NodeOptions & options)
   : SensorDiagnosticsBase(
-      "gps_diagnostics", "", "", "/Sensors/GPS", "gps", 0.8, 0.2)
+      "gps_diagnostics", "", "", "/Sensors/GPS", "gps", 0.8, 0.2, options)
   {
   }
 
@@ -58,10 +62,6 @@ private:
   }
 };
 
-int main(int argc, char ** argv)
-{
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<GpsDiagnostics>());
-  rclcpp::shutdown();
-  return 0;
-}
+}  // namespace sura_diagnostics
+
+RCLCPP_COMPONENTS_REGISTER_NODE(sura_diagnostics::GpsDiagnostics)

@@ -8,13 +8,17 @@
 #include "diagnostic_msgs/msg/diagnostic_status.hpp"
 #include "nav_msgs/msg/odometry.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp_components/register_node_macro.hpp"
 #include "sura_diagnostics/diagnostics_utils.hpp"
+
+namespace sura_diagnostics
+{
 
 class OdometryJumpDiagnostics : public rclcpp::Node
 {
 public:
-  OdometryJumpDiagnostics()
-  : Node("odometry_jump_diagnostics")
+  explicit OdometryJumpDiagnostics(const rclcpp::NodeOptions & options)
+  : Node("odometry_jump_diagnostics", options)
   {
     declare_parameter<std::string>("robot_namespace", "");
     declare_parameter<std::string>("odometry_topic", "");
@@ -178,10 +182,6 @@ private:
   rclcpp::TimerBase::SharedPtr timer_;
 };
 
-int main(int argc, char ** argv)
-{
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<OdometryJumpDiagnostics>());
-  rclcpp::shutdown();
-  return 0;
-}
+}  // namespace sura_diagnostics
+
+RCLCPP_COMPONENTS_REGISTER_NODE(sura_diagnostics::OdometryJumpDiagnostics)

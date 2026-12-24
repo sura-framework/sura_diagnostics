@@ -10,6 +10,7 @@
 #include "diagnostic_msgs/msg/diagnostic_status.hpp"
 #include "lifecycle_msgs/msg/state.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp_components/register_node_macro.hpp"
 #include "sura_diagnostics/diagnostics_utils.hpp"
 
 using controller_manager_msgs::srv::ListHardwareComponents;
@@ -22,11 +23,14 @@ using sura_diagnostics::key_value;
 using sura_diagnostics::optional_fixed_string;
 using sura_diagnostics::prefixed_diagnostic_name;
 
+namespace sura_diagnostics
+{
+
 class HardwareComponentsDiagnostics : public rclcpp::Node
 {
 public:
-  HardwareComponentsDiagnostics()
-  : Node("hardware_components_diagnostics")
+  explicit HardwareComponentsDiagnostics(const rclcpp::NodeOptions & options)
+  : Node("hardware_components_diagnostics", options)
   {
     declare_parameter<std::string>(
       "list_hardware_components_service",
@@ -207,10 +211,6 @@ private:
   rclcpp::TimerBase::SharedPtr timer_;
 };
 
-int main(int argc, char ** argv)
-{
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<HardwareComponentsDiagnostics>());
-  rclcpp::shutdown();
-  return 0;
-}
+}  // namespace sura_diagnostics
+
+RCLCPP_COMPONENTS_REGISTER_NODE(sura_diagnostics::HardwareComponentsDiagnostics)

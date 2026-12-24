@@ -6,7 +6,8 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
-from launch_ros.actions import Node
+from launch_ros.actions import ComposableNodeContainer
+from launch_ros.descriptions import ComposableNode
 
 
 def load_profile(context):
@@ -58,36 +59,45 @@ def resolve_parameter_values(parameters, robot_namespace):
     return resolved
 
 
+def plugin(executable):
+    """Class of a node from its executable: gps_diagnostics is GpsDiagnostics."""
+    if executable == "robot_watchdog":
+        return "sura_diagnostics::RobotWatchdogNode"
+    return "sura_diagnostics::" + "".join(word.capitalize() for word in executable.split("_"))
+
+
 def diagnostics_node(executable, node_name, parameters, robot_namespace):
     parameters = dict(parameters)
     parameters.setdefault("robot_namespace", robot_namespace)
-    return Node(
+    return ComposableNode(
         package="sura_diagnostics",
-        executable=executable,
+        plugin=plugin(executable),
         name=node_name,
-        output="screen",
         parameters=[parameters],
     )
 
 
 def throttle_node(name, input_topic, rate, output_topic):
-    return Node(
+    return ComposableNode(
         package="topic_tools",
-        executable="throttle",
+        plugin="topic_tools::ThrottleNode",
         name=name,
-        output="screen",
-        arguments=["messages", input_topic, str(rate), output_topic],
+        parameters=[{
+            "throttle_type": "messages",
+            "input_topic": input_topic,
+            "msgs_per_sec": float(rate),
+            "output_topic": output_topic,
+        }],
     )
 
 
 def aggregator_node(profile, robot_namespace):
     config = profile.get("aggregator", {}) or {}
     parameters = config.get("parameters", {}) or {}
-    return Node(
+    return ComposableNode(
         package="sura_diagnostics",
-        executable="global_diagnostics_aggregator",
+        plugin=plugin("global_diagnostics_aggregator"),
         name="global_diagnostics_aggregator",
-        output="screen",
         parameters=[{
             "root_path": "ROBOTS",
             "pub_rate": float(parameters.get("pub_rate", 1.0)),
@@ -96,7 +106,7 @@ def aggregator_node(profile, robot_namespace):
     )
 
 
-def add_simple_diagnostic(actions, name, config, robot_namespace):
+def add_simple_diagnostic(nodes, name, config, robot_namespace):
     if not enabled(config):
         return
 
@@ -106,10 +116,10 @@ def add_simple_diagnostic(actions, name, config, robot_namespace):
         config.get("parameters", {}),
         robot_namespace,
     )
-    actions.append(diagnostics_node(executable, node_name, parameters, robot_namespace))
+    nodes.append(diagnostics_node(executable, node_name, parameters, robot_namespace))
 
 
-def add_sensor_diagnostic(actions, name, config, robot_namespace):
+def add_sensor_diagnostic(nodes, name, config, robot_namespace):
     if not enabled(config):
         return
 
@@ -128,7 +138,7 @@ def add_sensor_diagnostic(actions, name, config, robot_namespace):
 
     sensor_topic = raw_topic
     if throttle_rate and throttled_topic:
-        actions.append(throttle_node(f"{name}_throttle", raw_topic, throttle_rate, throttled_topic))
+        nodes.append(throttle_node(f"{name}_throttle", raw_topic, throttle_rate, throttled_topic))
         sensor_topic = throttled_topic
 
     parameters = resolve_parameter_values(
@@ -139,7 +149,7 @@ def add_sensor_diagnostic(actions, name, config, robot_namespace):
     parameters.setdefault("frequency_topic", raw_topic)
     parameters.setdefault("hardware_id", f"{robot_namespace}_{name}")
 
-    actions.append(diagnostics_node(executable, node_name, parameters, robot_namespace))
+    nodes.append(diagnostics_node(executable, node_name, parameters, robot_namespace))
 
 
 def launch_setup(context, *args, **kwargs):
@@ -149,18 +159,28 @@ def launch_setup(context, *args, **kwargs):
     if not robot_namespace:
         raise RuntimeError("Launch argument 'robot_namespace' cannot be empty.")
 
-    actions = []
+    nodes = []
 
     for name, config in (profile.get("diagnostics", {}) or {}).items():
-        add_simple_diagnostic(actions, name, config or {}, robot_namespace)
+        add_simple_diagnostic(nodes, name, config or {}, robot_namespace)
 
     for name, config in (profile.get("sensors", {}) or {}).items():
-        add_sensor_diagnostic(actions, name, config or {}, robot_namespace)
+        add_sensor_diagnostic(nodes, name, config or {}, robot_namespace)
 
     if enabled(profile.get("aggregator", {})):
-        actions.append(aggregator_node(profile, robot_namespace))
+        nodes.append(aggregator_node(profile, robot_namespace))
 
-    return actions
+    # One process for all of them: on a Raspberry Pi, a process for each one costs a lot of memory.
+    return [
+        ComposableNodeContainer(
+            package="rclcpp_components",
+            executable="component_container",
+            name="diagnostics_container",
+            namespace="",
+            output="screen",
+            composable_node_descriptions=nodes,
+        )
+    ]
 
 
 def generate_launch_description():

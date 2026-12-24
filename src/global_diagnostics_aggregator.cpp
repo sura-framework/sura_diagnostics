@@ -10,6 +10,7 @@
 #include "diagnostic_msgs/msg/diagnostic_status.hpp"
 #include "diagnostic_msgs/msg/key_value.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp_components/register_node_macro.hpp"
 #include "sura_diagnostics/diagnostics_utils.hpp"
 
 using diagnostic_msgs::msg::DiagnosticArray;
@@ -142,11 +143,14 @@ DiagnosticStatus group_status(const std::string & name, const GroupState & state
 
 }  // namespace
 
+namespace sura_diagnostics
+{
+
 class GlobalDiagnosticsAggregator : public rclcpp::Node
 {
 public:
-  GlobalDiagnosticsAggregator()
-  : Node("global_diagnostics_aggregator")
+  explicit GlobalDiagnosticsAggregator(const rclcpp::NodeOptions & options)
+  : Node("global_diagnostics_aggregator", options)
   {
     declare_parameter<std::string>("root_path", "ROBOTS");
     declare_parameter<double>("pub_rate", 1.0);
@@ -271,10 +275,6 @@ private:
   rclcpp::TimerBase::SharedPtr timer_;
 };
 
-int main(int argc, char ** argv)
-{
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<GlobalDiagnosticsAggregator>());
-  rclcpp::shutdown();
-  return 0;
-}
+}  // namespace sura_diagnostics
+
+RCLCPP_COMPONENTS_REGISTER_NODE(sura_diagnostics::GlobalDiagnosticsAggregator)
