@@ -121,7 +121,7 @@ diagnostics:
     enabled: true
     executable: robot_watchdog
     parameters:
-      navigator_topic: navigator/navigation_throttled
+      navigator_topic: navigator/navigation
       hardware_id: "{namespace}_robot_watchdog"
       publish_period: 1.0
       warning_timeout: 3600.0
@@ -142,8 +142,6 @@ sensors:
     enabled: true
     executable: gps_diagnostics
     topic: sensors/gps
-    throttled_topic: sensors/gps_throttled
-    throttle_rate: 1.0
     parameters:
       hardware_id: "{namespace}_gps"
       publish_period: 1.0
@@ -156,8 +154,6 @@ sensors:
     enabled: true
     executable: imu_diagnostics
     topic: sensors/imu
-    throttled_topic: sensors/imu_throttled
-    throttle_rate: 1.0
     parameters:
       hardware_id: "{namespace}_imu"
       publish_period: 1.0
@@ -174,8 +170,6 @@ sensors:
     enabled: true
     executable: dvl_diagnostics
     topic: sensors/dvl/twist
-    throttled_topic: sensors/dvl/twist_throttled
-    throttle_rate: 1.0
     parameters:
       hardware_id: "{namespace}_dvl"
       publish_period: 1.0
@@ -188,8 +182,6 @@ sensors:
     enabled: true
     executable: dvl_altitude_diagnostics
     topic: sensors/dvl/altitude
-    throttled_topic: sensors/dvl/altitude_throttled
-    throttle_rate: 1.0
     parameters:
       hardware_id: "{namespace}_dvl_altitude"
       publish_period: 1.0
@@ -202,8 +194,6 @@ sensors:
     enabled: true
     executable: pressure_diagnostics
     topic: sensors/pressure
-    throttled_topic: sensors/pressure_throttled
-    throttle_rate: 1.0
     parameters:
       hardware_id: "{namespace}_pressure"
       publish_period: 1.0
@@ -219,8 +209,6 @@ sensors:
     enabled: true
     executable: aruco_pose_diagnostics
     topic: sensors/aruco/pose_enu
-    throttled_topic: sensors/aruco/pose_enu_throttled
-    throttle_rate: 5.0
     parameters:
       hardware_id: "{namespace}_aruco_pose"
       publish_period: 1.0

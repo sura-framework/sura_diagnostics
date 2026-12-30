@@ -73,10 +73,13 @@ public:
       sensor_topic_,
       sensor_qos,
       [this](const typename MsgT::SharedPtr msg) { on_sensor_msg(msg); });
-    frequency_subscription_ = create_subscription<MsgT>(
-      frequency_topic_,
-      sensor_qos,
-      [this](const typename MsgT::SharedPtr msg) { on_frequency_msg(msg); });
+    // One subscription is enough when both topics are the same.
+    if (frequency_topic_ != sensor_topic_) {
+      frequency_subscription_ = create_subscription<MsgT>(
+        frequency_topic_,
+        sensor_qos,
+        [this](const typename MsgT::SharedPtr) { count_message(); });
+    }
     diagnostics_pub_ = create_publisher<diagnostic_msgs::msg::DiagnosticArray>("/diagnostics", 10);
     timer_ = create_wall_timer(
       std::chrono::duration<double>(publish_period_),
@@ -97,9 +100,12 @@ private:
     last_sensor_msg_ = msg;
     last_message_time_ = now_seconds();
     has_last_message_time_ = true;
+    if (!frequency_subscription_) {
+      count_message();
+    }
   }
 
-  void on_frequency_msg(const typename MsgT::SharedPtr)
+  void count_message()
   {
     const auto seconds = now_seconds();
     last_frequency_message_time_ = seconds;

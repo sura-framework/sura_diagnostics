@@ -91,20 +91,6 @@ def diagnostics_node(executable, node_name, parameters, robot_namespace):
     )
 
 
-def throttle_node(name, input_topic, rate, output_topic):
-    return ComposableNode(
-        package="topic_tools",
-        plugin="topic_tools::ThrottleNode",
-        name=name,
-        parameters=[{
-            "throttle_type": "messages",
-            "input_topic": input_topic,
-            "msgs_per_sec": float(rate),
-            "output_topic": output_topic,
-        }],
-    )
-
-
 def aggregator_node(profile, robot_namespace):
     config = profile.get("aggregator", {}) or {}
     parameters = config.get("parameters", {}) or {}
@@ -146,20 +132,11 @@ def add_sensor_diagnostic(nodes, name, config, robot_namespace):
     if not raw_topic:
         raise RuntimeError(f"Diagnostic sensor '{name}' must define a topic.")
 
-    throttle_rate = config.get("throttle_rate", 1.0)
-    throttled_suffix = config.get("throttled_topic", "")
-    throttled_topic = topic(robot_namespace, throttled_suffix)
-
-    sensor_topic = raw_topic
-    if throttle_rate and throttled_topic:
-        nodes.append(throttle_node(f"{name}_throttle", raw_topic, throttle_rate, throttled_topic))
-        sensor_topic = throttled_topic
-
     parameters = resolve_parameter_values(
         config.get("parameters", {}),
         robot_namespace,
     )
-    parameters.setdefault("sensor_topic", sensor_topic)
+    parameters.setdefault("sensor_topic", raw_topic)
     parameters.setdefault("frequency_topic", raw_topic)
     parameters.setdefault("hardware_id", f"{robot_namespace}_{name}")
 
